@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام المحاسب المحترف - المتكامل</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="login-body">
+    <div id="login-overlay" class="login-page">
+        <div class="login-card">
+            <i class="fas fa-user-shield login-icon"></i>
+            <h2>نظام المحاسب المحترف</h2>
+            <form id="login-form">
+                <input type="text" id="username" placeholder="اسم المستخدم" minlength="3" required>
+                <input type="password" id="password" placeholder="كلمة المرور" minlength="3" required>
+                <button type="submit" class="btn-login">تسجيل الدخول</button>
+            </form>
+            <div class="login-hints"><p>admin | 123</p></div>
+        </div>
+    </div>
+
+    <div id="app-container" style="display:none;">
+        <aside class="sidebar no-print" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-calculator" style="font-size: 2.5rem; margin-bottom: 10px;"></i>
+                <h2>المحاسب المحترف</h2>
+                <div id="user-info-box">
+                    <span id="display-user-name"></span>
+                    <p id="user-role-display"></p>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <ul>
+                    <li class="active" data-target="dashboard"><i class="fas fa-tachometer-alt"></i> الرئيسية</li>
+                    <li data-target="customers"><i class="fas fa-users"></i> العملاء</li>
+                    <li data-target="products"><i class="fas fa-warehouse"></i> المخزن</li>
+                    <li data-target="invoices"><i class="fas fa-file-invoice-dollar"></i> المبيعات</li>
+                    <li data-target="returns"><i class="fas fa-undo-alt"></i> المرتجعات</li>
+                    <li data-target="receipts"><i class="fas fa-hand-holding-usd"></i> السندات</li>
+                    <li data-target="accounts"><i class="fas fa-book"></i> كشف حساب</li>
+                    <li data-target="all-balances"><i class="fas fa-balance-scale"></i> أرصدة العملاء</li>
+                    <li data-target="users-manage"><i class="fas fa-users-cog"></i> المستخدمين</li>
+                    <li id="logout-btn"><i class="fas fa-sign-out-alt"></i> خروج</li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <section id="dashboard" class="content-section active no-print">
+                <h1>الإحصائيات العامة</h1>
+                <div class="stats-grid">
+                    <div class="stat-card"><h3>الفواتير</h3><p id="stat-sales">0</p><div id="stat-sales-total" class="multi-curr-stat"></div></div>
+                    <div class="stat-card"><h3>السندات</h3><p id="stat-receipts">0</p><div id="stat-receipts-total" class="multi-curr-stat"></div></div>
+                    <div class="stat-card"><h3>العملاء</h3><p id="stat-customers">0</p></div>
+                </div>
+            </section>
+
+            <section id="customers" class="content-section no-print">
+                <div class="section-header">
+                    <h1>إدارة العملاء</h1>
+                    <button class="btn-primary" onclick="openCustomerModal()"><i class="fas fa-plus"></i> عميل جديد</button>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>رقم العميل</th><th>الاسم</th><th>الهاتف</th><th>العنوان</th><th>الإجراءات</th></tr></thead>
+                    <tbody id="customer-table-body"></tbody>
+                </table>
+            </section>
+
+            <section id="products" class="content-section no-print">
+                <div class="section-header">
+                    <h1>المخزن</h1>
+                    <button class="btn-primary" onclick="openProductModal()"><i class="fas fa-plus"></i> إضافة منتج</button>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>المنتج</th><th>السعر</th><th>العملة</th><th>الكمية</th><th>التصنيف</th><th>الإجراءات</th></tr></thead>
+                    <tbody id="product-table-body"></tbody>
+                </table>
+            </section>
+
+            <section id="invoices" class="content-section no-print">
+                <div class="section-header">
+                    <h1>المبيعات</h1>
+                    <button class="btn-primary" onclick="openInvoiceModal()"><i class="fas fa-plus"></i> فاتورة جديدة</button>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>رقم الفاتورة</th><th>العميل</th><th>التاريخ</th><th>الإجمالي</th><th>العملة</th><th>عرض</th></tr></thead>
+                    <tbody id="invoice-table-body"></tbody>
+                </table>
+            </section>
+
+            <section id="returns" class="content-section no-print">
+                <div class="section-header">
+                    <h1>المرتجعات</h1>
+                    <button class="btn-danger" onclick="openReturnModal()"><i class="fas fa-undo"></i> إضافة مرتجع</button>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>رقم المرتجع</th><th>رقم الفاتورة</th><th>العميل</th><th>المبلغ</th><th>العملة</th><th>عرض</th></tr></thead>
+                    <tbody id="return-table-body"></tbody>
+                </table>
+            </section>
+
+            <section id="receipts" class="content-section no-print">
+                <div class="section-header">
+                    <h1>السندات</h1>
+                    <button class="btn-primary" onclick="openReceiptModal()"><i class="fas fa-plus"></i> سند جديد</button>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>رقم السند</th><th>العميل</th><th>التاريخ</th><th>المبلغ</th><th>العملة</th><th>عرض</th></tr></thead>
+                    <tbody id="receipt-table-body"></tbody>
+                </table>
+            </section>
+
+            <section id="accounts" class="content-section">
+                <div class="section-header no-print">
+                    <h1>كشف حساب</h1>
+                    <button class="btn-print" onclick="printSection('statement-area')"><i class="fas fa-print"></i> طباعة</button>
+                </div>
+                
+                <div class="statement-filters no-print">
+                    <div class="filter-group autocomplete">
+                        <label>العميل</label>
+                        <input type="text" id="acc-search-cust" placeholder="ابحث عن العميل..." autocomplete="off">
+                    </div>
+                    <div class="filter-group">
+                        <label>العملة</label>
+                        <select id="acc-currency">
+                            <option value="YER">ريال يمني</option>
+                            <option value="SAR">ريال سعودي</option>
+                            <option value="USD">دولار أمريكي</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>من تاريخ</label>
+                        <input type="date" id="acc-from">
+                    </div>
+                    <div class="filter-group">
+                        <label>إلى تاريخ</label>
+                        <input type="date" id="acc-to">
+                    </div>
+                    <div class="filter-action">
+                        <button class="btn-primary" onclick="loadAccountStatement()"><i class="fas fa-search"></i> عرض</button>
+                    </div>
+                </div>
+
+                <div id="statement-area" class="print-area" style="display:none;">
+                    <div class="print-header">
+                        <h2 id="print-title">كشف حساب مالي</h2>
+                        <p id="print-cust-name"></p>
+                        <p id="print-period"></p>
+                        <h3 id="print-balance-summary" style="margin-top: 10px; color: #b21f1f;"></h3>
+                    </div>
+                    <table class="data-table">
+                        <thead><tr><th>التاريخ</th><th>البيان</th><th>مدين (+)</th><th>دائن (-)</th><th>الرصيد</th></tr></thead>
+                        <tbody id="statement-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="all-balances" class="content-section">
+                <div class="section-header no-print">
+                    <h1>أرصدة العملاء</h1>
+                    <button class="btn-print" onclick="printSection('all-balances-area')"><i class="fas fa-print"></i> طباعة</button>
+                </div>
+                <div class="statement-filters no-print" style="margin-bottom: 20px;">
+                    <div class="filter-group">
+                        <label>تحديد العملة</label>
+                        <select id="balance-currency" onchange="renderAllBalances()">
+                            <option value="YER">ريال يمني</option>
+                            <option value="SAR">ريال سعودي</option>
+                            <option value="USD">دولار أمريكي</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="all-balances-area" class="print-area">
+                    <h2 class="print-only" style="text-align:center; margin-bottom:20px;">أرصدة العملاء - <span id="balance-title-curr"></span></h2>
+                    <table class="data-table">
+                        <thead><tr><th>الاسم</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead>
+                        <tbody id="all-balances-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="users-manage" class="content-section no-print">
+                <div class="section-header">
+                    <h1>إدارة المستخدمين</h1>
+                    <button class="btn-primary" onclick="openUserModal()"><i class="fas fa-user-plus"></i> إضافة مستخدم</button>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>المستخدم</th><th>الاسم</th><th>الصلاحية</th><th>الإجراءات</th></tr></thead>
+                    <tbody id="users-table-body"></tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <div id="detail-modal" class="modal">
+        <div class="modal-content large-modal print-area">
+            <span class="close no-print" onclick="closeModal('detail-modal')">&times;</span>
+            <div id="detail-modal-body"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn-print no-print" onclick="printSection('detail-modal-body')">طباعة التفاصيل</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="invoice-modal" class="modal">
+        <div class="modal-content large-modal">
+            <span class="close" onclick="closeModal('invoice-modal')">&times;</span>
+            <h2>إصدار فاتورة مبيعات</h2>
+            <form id="invoice-form">
+                <div class="filter-row" style="margin-bottom:15px;">
+                    <div style="flex:1">
+                        <label style="display:block; margin-bottom:5px; font-weight:bold; color:var(--primary)">رقم الفاتورة (تلقائي)</label>
+                        <input type="text" id="inv-num-manual" placeholder="رقم الفاتورة" required style="width:100%; margin:0">
+                    </div>
+                    <div class="autocomplete" style="flex:2">
+                        <label style="display:block; margin-bottom:5px; font-weight:bold; color:var(--primary)">العميل</label>
+                        <input type="text" id="inv-cust-search" placeholder="ابحث عن العميل..." required style="margin:0">
+                    </div>
+                    <div style="flex:1">
+                        <label style="display:block; margin-bottom:5px; font-weight:bold; color:var(--primary)">العملة</label>
+                        <select id="inv-currency" required style="width:100%; margin:0">
+                            <option value="YER">ريال يمني</option>
+                            <option value="SAR">ريال سعودي</option>
+                            <option value="USD">دولار أمريكي</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-row" style="background:#f8f9fa; padding:15px; border-radius:10px; margin-bottom:15px;">
+                    <div class="autocomplete" style="flex:4"><input type="text" id="inv-prod-search" placeholder="ابحث عن منتج..."></div>
+                    <input type="number" id="inv-qty-entry" placeholder="الكمية" style="width:100px">
+                    <button type="button" class="btn-primary" onclick="addInvoiceItem()"><i class="fas fa-plus"></i> إضافة صنف</button>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th>حذف</th></tr></thead>
+                    <tbody id="invoice-items-body"></tbody>
+                </table>
+                <div style="text-align:left; margin-top:15px; font-size:1.5rem;">
+                    الإجمالي النهائي: <span id="inv-final-total" style="color:var(--secondary); font-weight:bold;">0</span>
+                </div>
+                <button type="submit" class="btn-submit">حفظ الفاتورة</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="return-modal" class="modal">
+        <div class="modal-content large-modal">
+            <span class="close" onclick="closeModal('return-modal')">&times;</span>
+            <h2>إضافة مرتجع مبيعات</h2>
+            <form id="return-form">
+                <div class="filter-row" style="margin-bottom:15px;">
+                    <div style="flex:1">
+                        <label style="display:block; margin-bottom:5px; font-weight:bold; color:var(--primary)">رقم المرتجع (تلقائي)</label>
+                        <input type="text" id="ret-num-manual" placeholder="رقم المرتجع" required style="width:100%; margin:0">
+                    </div>
+                    <div style="flex:2">
+                        <label style="display:block; margin-bottom:5px; font-weight:bold; color:var(--primary)">رقم الفاتورة الأصلية</label>
+                        <input type="text" id="ret-inv-num" placeholder="أدخل رقم الفاتورة واضغط خارج المربع" oninput="loadInvoiceForReturn()" required style="width:100%; margin:0">
+                    </div>
+                </div>
+                <div id="return-items-selection" style="background:#f8f9fa; padding:15px; border-radius:10px; margin-bottom:15px; max-height:200px; overflow-y:auto;">
+                    <p style="text-align:center; color:#7f8c8d;">أدخل رقم الفاتورة لعرض الأصناف...</p>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>المنتج</th><th>السعر</th><th>الكمية المرتجعة</th><th>الإجمالي</th><th>حذف</th></tr></thead>
+                    <tbody id="return-items-body"></tbody>
+                </table>
+                <div style="text-align:left; margin-top:15px; font-size:1.5rem;">
+                    إجمالي المرتجع: <span id="ret-final-total" style="color:var(--danger); font-weight:bold;">0</span>
+                </div>
+                <button type="submit" class="btn-submit" style="background:var(--danger)">حفظ المرتجع</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="receipt-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('receipt-modal')">&times;</span>
+            <h2>سند قبض جديد</h2>
+            <form id="receipt-form">
+                <label style="display:block; margin-top:10px; font-weight:bold; color:var(--primary)">رقم السند (تلقائي)</label>
+                <input type="text" id="rec-num-manual" placeholder="رقم السند" required>
+                
+                <label style="display:block; margin-top:10px; font-weight:bold; color:var(--primary)">العميل</label>
+                <div class="autocomplete"><input type="text" id="rec-cust-search" placeholder="اسم العميل..." required style="margin:0;"></div>
+                
+                <label style="display:block; margin-top:10px; font-weight:bold; color:var(--primary)">المبلغ</label>
+                <input type="number" id="rec-amount" placeholder="المبلغ" required>
+                
+                <label style="display:block; margin-top:10px; font-weight:bold; color:var(--primary)">العملة</label>
+                <select id="rec-currency" required>
+                    <option value="YER">ريال يمني</option>
+                    <option value="SAR">ريال سعودي</option>
+                    <option value="USD">دولار أمريكي</option>
+                </select>
+                <button type="submit" class="btn-submit">حفظ السند</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="customer-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('customer-modal')">&times;</span>
+            <h2 id="cust-modal-title">إضافة عميل</h2>
+            <form id="customer-form">
+                <input type="hidden" id="edit-cust-id">
+                <input type="text" id="cust_name" placeholder="اسم العميل" required>
+                <input type="text" id="cust_phone" placeholder="رقم الهاتف" required>
+                <input type="text" id="cust_address" placeholder="العنوان">
+                <button type="submit" class="btn-submit">حفظ العميل</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('product-modal')">&times;</span>
+            <h2 id="prod-modal-title">إضافة منتج</h2>
+            <form id="product-form">
+                <input type="hidden" id="edit-prod-id">
+                <input type="text" id="prod_name" placeholder="اسم المنتج" required>
+                <input type="number" id="prod_price" placeholder="سعر البيع" required>
+                <select id="prod_currency" required><option value="YER">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="USD">دولار أمريكي</option></select>
+                <input type="number" id="prod_qty" placeholder="الكمية" required>
+                <input type="text" id="prod_cat" placeholder="التصنيف">
+                <button type="submit" class="btn-submit">حفظ المنتج</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="user-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('user-modal')">&times;</span>
+            <h2 id="user-modal-title">إضافة مستخدم</h2>
+            <form id="user-form">
+                <input type="hidden" id="edit-user-id">
+                <input type="text" id="new_username" placeholder="اسم المستخدم" required>
+                <input type="password" id="new_password" placeholder="كلمة المرور" required>
+                <input type="text" id="new_fullname" placeholder="الاسم الكامل" required>
+                <select id="new_role" required>
+                    <option value="sales">مبيعات</option>
+                    <option value="accountant">محاسب</option>
+                    <option value="admin">مدير</option>
+                </select>
+                <button type="submit" class="btn-submit">حفظ المستخدم</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
